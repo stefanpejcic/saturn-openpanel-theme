@@ -135,6 +135,8 @@ function searchComponent() {
         },
         performSearch(searchLower) {
             const requestId = ++this.searchRequestId;
+            // names come from the account (cron comments, database names) and item.html goes through x-html
+            const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             this.moduleItems = [];
             this.entityItems = [];
             this.activeIndex = -1;
@@ -144,7 +146,6 @@ function searchComponent() {
             fetch('/json/search/features').then(r => r.json()).then(features => {
                 if (requestId !== this.searchRequestId) return;
                 const items = [];
-                const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                 const section = window.satSearchSection || (window.satSearchSection = (function () {
                     // which sidebar group a page lives in, shown on the right of each result like the reference panel
                     const map = {};
@@ -181,7 +182,7 @@ function searchComponent() {
                             items.push({
                                 id: name,
                                 link: link,
-                                html: `<a class="sat-sr" href="${link}"><span class="sat-sr-main"><span class="sat-sr-title">${name}</span></span><span class="sat-sr-cat">{{.T.Get "Website"}}</span></a>`
+                                html: `<a class="sat-sr" href="${esc(link)}"><span class="sat-sr-main"><span class="sat-sr-title">${esc(name)}</span></span><span class="sat-sr-cat">{{.T.Get "Website"}}</span></a>`
                             });
                         }
                     });
@@ -207,7 +208,7 @@ function searchComponent() {
                                 items.push({
                                     id: et.type + ':' + name,
                                     link: entity.link,
-                                    html: `<a class="sat-sr" href="${entity.link}"><span class="sat-sr-main"><span class="sat-sr-title">${name}</span></span><span class="sat-sr-cat">${et.label}</span></a>`
+                                    html: `<a class="sat-sr" href="${esc(entity.link)}"><span class="sat-sr-main"><span class="sat-sr-title">${esc(name)}</span></span><span class="sat-sr-cat">${et.label}</span></a>`
                                 });
                             }
                         });
