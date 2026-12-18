@@ -270,6 +270,14 @@
           {{if and .Limit (ge .Pct 80)}}<span class="sat-bar"><span class="{{if ge .Pct 100}}sat-bar-red{{else}}sat-bar-orange{{end}}" style="width: {{if gt .Pct 100}}100{{else}}{{.Pct}}{{end}}%"></span></span>{{end}}
         </td></tr>
         {{end}}
+        {{if .UserAllowed.emails}}
+        {{/* loaded after the page, only on plans with an hourly limit */}}
+        <tr id="sat_stat_emails_hour" x-data="{ c: null }" x-init="fetch('/emails/sent-this-hour').then(r => r.ok ? r.json() : null).then(d => { if (d && d.available) c = d.counters.sort((a, b) => b.percent - a.percent)[0] || null }).catch(() => {})" x-cloak x-show="c"><td :title="c && c.resets_in ? {{toJSON ($.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in) : ''">
+          <label><a href="/emails">{{.T.Get "Emails this hour"}}</a></label>
+          <span class="sat-val" x-text="c && c.used + ' / ' + c.limit"></span>
+          <span class="sat-bar" x-show="c && c.percent >= 80"><span :class="c && c.percent >= 100 ? 'sat-bar-red' : 'sat-bar-orange'" :style="'width:' + (c ? c.percent : 0) + '%'"></span></span>
+        </td></tr>
+        {{end}}
       </tbody></table>
     </section>
   </aside>
